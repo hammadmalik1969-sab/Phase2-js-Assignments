@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NADRA – Waiting Room</title>
+  <style>
+    /* ── Basic page styling ── */
+    body {
+      background-color: #1a4731;
+      font-family: Arial, sans-serif;
+      color: white;
+      text-align: center;
+      padding: 40px;
+    }
+
+    h1 {
+      font-size: 36px;
+      color: #ffffff;
+      margin-bottom: 5px;
+    }
+
+    p.subtitle {
+      color: #a0c8b0;
+      margin-bottom: 40px;
+    }
+
+    /* ── Queue Number Box ── */
+    .queue-box {
+      background-color: #225a3e;
+      border: 2px solid #3aaa6e;
+      border-radius: 10px;
+      display: inline-block;
+      padding: 30px 60px;
+      margin-bottom: 30px;
+    }
+
+    .queue-box p {
+      font-size: 18px;
+      color: #a0c8b0;
+      margin-bottom: 8px;
+    }
+
+    .queue-box h2 {
+      font-size: 80px;
+      color: #3aaa6e;
+      margin: 0;
+    }
+
+    /* ── Security Check Box ── */
+    .security-box {
+      background-color: #225a3e;
+      border: 2px solid #3aaa6e;
+      border-radius: 10px;
+      display: inline-block;
+      padding: 25px 40px;
+      text-align: left;
+      min-width: 320px;
+    }
+
+    .security-box h3 {
+      color: #c9a84c;
+      margin-bottom: 15px;
+      font-size: 18px;
+      border-bottom: 1px solid #3aaa6e;
+      padding-bottom: 8px;
+    }
+
+    .security-box p {
+      margin: 8px 0;
+      font-size: 15px;
+      color: #d4ddd7;
+    }
+
+    .security-box span {
+      color: #3aaa6e;
+      font-weight: bold;
+    }
+
+    /* ── Modal (popup) styles ── */
+    #myModal {
+      display: none;               /* hidden by default */
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);  /* dark overlay */
+    }
+
+    .modal-box {
+      background-color: #225a3e;
+      border: 2px solid #c9a84c;
+      border-radius: 10px;
+      width: 380px;
+      margin: 180px auto;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .modal-box h2 {
+      color: #c9a84c;
+      margin-bottom: 10px;
+    }
+
+    .modal-box p {
+      color: #d4ddd7;
+      margin-bottom: 20px;
+    }
+
+    .modal-box button {
+      background-color: #c9a84c;
+      color: #1a4731;
+      border: none;
+      padding: 10px 24px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Page Heading ── -->
+  <h1>NADRA Online Portal</h1>
+  <p class="subtitle">You have been placed in a virtual queue. Please wait.</p>
+
+  <!-- ── Queue Number Box ── -->
+  <div class="queue-box">
+    <p>Your Queue Number:</p>
+    <h2 id="queueNumber">15</h2>
+  </div>
+
+  <br/>
+
+  <!-- ── Security Check Box ── -->
+  <div class="security-box">
+    <h3>🔒 Security Check</h3>
+    <p>Browser: <span id="browserName">Detecting...</span></p>
+    <p>Operating System: <span id="osName">Detecting...</span></p>
+    <p>Device Type: <span id="deviceType">Detecting...</span></p>
+  </div>
+
+  <!-- ── Modal (Session Warning Popup) ── -->
+  <div id="myModal">
+    <div class="modal-box">
+      <h2>⚠ Session Expiring Soon</h2>
+      <p>Please keep this tab open to hold your queue position.</p>
+      <button onclick="closeModal()">OK, I'll Stay</button>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════
+       JAVASCRIPT
+  ════════════════════════════ -->
+  <script>
+
+    // ──────────────────────────────────────
+    // STEP 1: Detect Browser & OS
+    // using the navigator object (BOM)
+    // ──────────────────────────────────────
+
+    var userAgent = navigator.userAgent;  // long text string describing the browser
+
+    // --- Detect Browser ---
+    var browser = "Unknown Browser";
+
+    if (userAgent.indexOf("Chrome") !== -1) {
+      browser = "Google Chrome";
+    } else if (userAgent.indexOf("Firefox") !== -1) {
+      browser = "Mozilla Firefox";
+    } else if (userAgent.indexOf("Safari") !== -1) {
+      browser = "Apple Safari";
+    } else if (userAgent.indexOf("Edge") !== -1) {
+      browser = "Microsoft Edge";
+    }
+
+    // --- Detect OS ---
+    var os = "Unknown OS";
+
+    if (userAgent.indexOf("Windows") !== -1) {
+      os = "Windows";
+    } else if (userAgent.indexOf("Mac") !== -1) {
+      os = "macOS";
+    } else if (userAgent.indexOf("Android") !== -1) {
+      os = "Android";
+    } else if (userAgent.indexOf("iPhone") !== -1 || userAgent.indexOf("iPad") !== -1) {
+      os = "iOS";
+    } else if (userAgent.indexOf("Linux") !== -1) {
+      os = "Linux";
+    }
+
+    // --- Detect Device Type ---
+    var device = "Desktop";
+    if (userAgent.indexOf("Mobi") !== -1) {
+      device = "Mobile";
+    }
+
+    // --- Show results on screen ---
+    document.getElementById("browserName").textContent = browser;
+    document.getElementById("osName").textContent      = os;
+    document.getElementById("deviceType").textContent  = device;
+
+
+    // ──────────────────────────────────────
+    // STEP 2: Queue Countdown with setInterval
+    // ──────────────────────────────────────
+
+    var queueNumber = 15;   // starting queue number
+
+    // setInterval runs a function repeatedly, every X milliseconds
+    // 2000 milliseconds = 2 seconds
+    var timer = setInterval(function() {
+
+      queueNumber = queueNumber - 1;  // reduce by 1
+
+      // Update the number shown on screen
+      document.getElementById("queueNumber").textContent = queueNumber;
+
+      // When queue reaches 0 → redirect the user
+      if (queueNumber === 0) {
+
+        clearInterval(timer);  // STOP the timer (very important!)
+
+        // Redirect using window.location
+        window.location.href = "https://www.google.com/search?q=NADRA+Online+Portal";
+      }
+
+    }, 2000);  // every 2 seconds
+
+
+    // ──────────────────────────────────────
+    // STEP 3: Show Modal after 10 seconds
+    //         using setTimeout
+    // ──────────────────────────────────────
+
+    // setTimeout runs a function ONCE after X milliseconds
+    // 10000 milliseconds = 10 seconds
+    setTimeout(function() {
+
+      document.getElementById("myModal").style.display = "block";  // show the modal
+
+    }, 10000);  // after 10 seconds
+
+
+    // ──────────────────────────────────────
+    // STEP 4: Close the modal when OK clicked
+    // ──────────────────────────────────────
+
+    function closeModal() {
+      document.getElementById("myModal").style.display = "none";  // hide the modal
+    }
+
+  </script>
+
+</body>
+</html>
